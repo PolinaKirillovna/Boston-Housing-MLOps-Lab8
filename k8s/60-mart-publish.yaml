@@ -1,0 +1,27 @@
+# Витрина, режим publish: читает model_predictions, отгружает в источник
+# product_clusters.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mart-publish
+  namespace: openfoodfacts
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: mart-publish
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: mart-publish
+          image: off-mart:lab8
+          imagePullPolicy: IfNotPresent
+          args: ["publish"]
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "500m"
+            limits:
+              memory: "1536Mi"
+              cpu: "1500m"

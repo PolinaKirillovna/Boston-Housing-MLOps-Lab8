@@ -1,0 +1,51 @@
+# Сидирование источника: initContainer скачивает выборку OpenFoodFacts в
+# emptyDir, основной контейнер грузит её в таблицу products.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: seed
+  namespace: openfoodfacts
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: seed
+    spec:
+      restartPolicy: Never
+      initContainers:
+        - name: download
+          image: off-model:lab8
+          imagePullPolicy: IfNotPresent
+          command: ["python", "scripts/download_data.py"]
+          env:
+            - name: OFF_MAX_ROWS
+              value: "300000"
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+            limits:
+              memory: "1Gi"
+              cpu: "1000m"
+      containers:
+        - name: seed
+          image: off-model:lab8
+          imagePullPolicy: IfNotPresent
+          command: ["python", "scripts/seed_cassandra.py"]
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "500m"
+            limits:
+              memory: "1536Mi"
+              cpu: "1500m"
+      volumes:
+        - name: data
+          emptyDir: {}

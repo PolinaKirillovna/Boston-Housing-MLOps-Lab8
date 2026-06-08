@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Data and outputs (downloaded / generated)
+data/*.csv
+output/
+
+# Spark local artifacts
+spark-warehouse/
+metastore_db/
+derby.log
+*.crc
+
+# Lab7: data under model/, Scala build artifacts
+**/data/*.csv
+model/data/*.csv
+target/
+project/target/
+project/project/
+.bsp/
+.metals/

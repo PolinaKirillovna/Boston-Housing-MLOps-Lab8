@@ -1,0 +1,28 @@
+# Витрина, режим prepare: читает источник products, выполняет предобработку,
+# пишет product_features. Образ витрины = spark-submit local[2] (ENTRYPOINT),
+# аргумент prepare.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mart-prepare
+  namespace: openfoodfacts
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: mart-prepare
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: mart-prepare
+          image: off-mart:lab8
+          imagePullPolicy: IfNotPresent
+          args: ["prepare"]
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "500m"
+            limits:
+              memory: "1536Mi"
+              cpu: "1500m"

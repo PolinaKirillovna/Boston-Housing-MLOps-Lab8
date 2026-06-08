@@ -1,0 +1,78 @@
+# Единый формат хранения: keyspace и таблицы источника и витрины.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cassandra-init
+  namespace: openfoodfacts
+data:
+  init.cql: |
+    CREATE KEYSPACE IF NOT EXISTS openfoodfacts
+      WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1};
+
+    CREATE TABLE IF NOT EXISTS openfoodfacts.products (
+        code               text PRIMARY KEY,
+        energy_100g        double,
+        fat_100g           double,
+        saturated_fat_100g double,
+        carbohydrates_100g double,
+        sugars_100g        double,
+        proteins_100g      double,
+        salt_100g          double,
+        fiber_100g         double
+    );
+
+    CREATE TABLE IF NOT EXISTS openfoodfacts.product_features (
+        code     text PRIMARY KEY,
+        features list<double>
+    );
+
+    CREATE TABLE IF NOT EXISTS openfoodfacts.model_predictions (
+        code    text PRIMARY KEY,
+        cluster int
+    );
+
+    CREATE TABLE IF NOT EXISTS openfoodfacts.product_clusters (
+        code    text PRIMARY KEY,
+        cluster int,
+        run_ts  timestamp
+    );
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cassandra-init
+  namespace: openfoodfacts
+spec:
+  backoffLimit: 6
+  template:
+    metadata:
+      labels:
+        app: cassandra-init
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: cqlsh
+          image: cassandra:4.1
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+            - >
+              until cqlsh cassandra -e 'describe keyspaces' >/dev/null 2>&1; do
+                echo 'waiting for cassandra...'; sleep 5;
+              done;
+              cqlsh cassandra -f /init/init.cql && echo 'schema applied'
+          volumeMounts:
+            - name: init
+              mountPath: /init
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+      volumes:
+        - name: init
+          configMap:
+            name: cassandra-init
