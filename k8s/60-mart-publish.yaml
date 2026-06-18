@@ -20,8 +20,8 @@ spec:
           args: ["publish"]
           resources:
             requests:
-              memory: "1Gi"
-              cpu: "500m"
+              memory: "360Mi"
+              cpu: "1400m"
             limits:
-              memory: "1536Mi"
-              cpu: "1500m"
+              memory: "480Mi"
+              cpu: "1850m"
